@@ -13,27 +13,27 @@
 This chapter presents an approach that distributes sampling over multiple, consecutive frames, and, thereby, enables sampling-based, real-time rendering techniques to be implemented for most graphics hardware and systems in a less complex, straightforward way.
 This systematic, extensible schema allows developers to effectively handle the increasing implementation complexity of advanced, sophisticated, real-time rendering techniques, while improving responsiveness and reducing required hardware resources.
 
-The approach is motivated by the following observations related to 3D system and application development:
+The approach is motivated by the following observations related to 3D systems and application development:
 
 \begin{itemize}
-    \item Creating advanced rendering techniques and computer graphics systems is intriguing in the case of target platforms equipped with latest graphics hardware.
+    \item Creating advanced rendering techniques and computer graphics systems is intriguing in the case of target platforms equipped with recent graphics hardware.
     Business and industry applications, however, are often strongly constrained in terms of both hardware and API support:
     software and hardware adapt slowly to new APIs and are often limited in terms of available processing power and video memory, e.g., w.r.t. high-resolution image generation.
-    Thus, it sometimes takes years for state-of-the-art, real-time rendering techniques to become core part of 3D systems and applications in business and industry.
+    Thus, it sometimes takes years for state-of-the-art, real-time rendering techniques to become a core part of 3D systems and applications in business and industry.
 
-    \item Many 3D systems and applications do not require a strictly continuous stream of hight-quality images.
+    \item Many 3D systems and applications do not require a strictly continuous stream of high-quality images.
     For example, in interactive visualization of static data, which is common for digital-content-creation tools, the rendering process can be partially paused as user interactions and data changes occur less frequently.
-    Thus, strict real-time high-quality imaging can be sometimes lessened.
+    Thus, strict real-time high-quality imaging can sometimes be lessened.
     
-    \item The adoption of latest rendering techniques in 3D systems and applications is faced by increasing software complexity and increasing hardware requirements due to their single-frame design, e.g., designing, implementing, and testing complex, shader-based, multiplatform rendering techniques.
-    In particular this phenomenon increases financial and technical risks in system and application development.
+    \item The adoption of recent rendering techniques in 3D systems and applications is faced by increasing software complexity and increasing hardware requirements due to their single-frame design, e.g., designing, implementing, and testing complex, shader-based, multiplatform rendering techniques.
+    In particular, this phenomenon increases financial and technical risks in systems and application development.
 \end{itemize}
 
-The key idea of our approach, \emph{multi-frame sampling}, is based on, technical speaking, the following idea: Instead of rendering a single frame in response to an update request, multiple frames are rendered and accumulated.
+The key idea of our approach, \emph{multi-frame sampling}, is based on the following idea: Instead of rendering a single frame in response to an update request, multiple frames are rendered and accumulated.
 Thereby, every accumulation result can be immediately displayed while the frame quality progressively increases. 
 We demonstrate our approach for a variety of rendering techniques%
-, i.e., anti-aliasing (\emph{AA}), depth of field (\emph{DoF}), soft shadows, screen-space ambient occlusion (\emph{SSAO}), as well as order independent transparency (\emph{OIT}).
-Progressive rendering using multi-frame sampling, allows us to use rather simple implementations of rendering-techniques to produce state-of-the-art effects.
+, i.e., anti-aliasing (\emph{AA}), depth of field (\emph{DoF}), soft shadows, screen-space ambient occlusion (\emph{SSAO}), as well as order-independent transparency (\emph{OIT}).
+Progressive rendering using multi-frame sampling allows us to use rather simple implementations of rendering techniques to produce state-of-the-art effects.
 Furthermore, the multi-frame approach usually reduces memory usage, decreases rendering cost per frame (lower response time), allows for better maintainable implementations, and provides simpler, easy-to-understand parameterizations.
 
 
@@ -46,7 +46,7 @@ Increasing the number of samples improves the resulting image quality but also i
 
 
 Our multi-frame sampling approach distributes samples over a well-defined number $n_{\textrm{MF}}$ of consecutive frames.
-With each frame we progressively increase image quality while having reduced cost per frame and still beeing able to process massive amounts of samples.
+With each frame, we progressively increase image quality while having reduced cost per frame and still being able to process massive amounts of samples.
 Each frame generated during multi-frame sampling computes a unique sample or set of samples called the \emph{kernel}.
 Consecutive frames are accumulated until $n_{\textrm{MF}}$ frames are computed and the rendering finally pauses.
 On any update request, the accumulation process is restarted.
@@ -61,20 +61,20 @@ The application of multi-frame sampling in 3D systems and applications is based 
 
 \begin{figure}\centering
     \includegraphics[width=\textwidth]{approach}
-    \caption{Conceptual illustration of a typical single-frame rendering structure transformed into a multi-frame rendering structure: Only 1 shadow pass instead of 4 and 8 SSAO samples instead of 24 are used. DoF and AA are inherently available due to camera and NDC space shifting. The required resources are reduced and to increase quality more frames can be rendered and accumulated.} 
+    \caption{Conceptual illustration of a typical single-frame rendering structure transformed into a multi-frame rendering structure: Only 1 shadow pass instead of 4 and 8 SSAO samples instead of 24 are used. DoF and AA are inherently available due to camera and NDC space shifting. The required resources are reduced and to increase quality, more frames can be rendered and accumulated.} 
     \label{Limberger-fig:approach}
 \end{figure}
 
 
 \paragraph{Implementation}
-To transform a given single-frame, sampling-based technique into a multi-frame technique we proceed as follows:
+To transform a given single-frame, sampling-based technique into a multi-frame technique, we proceed as follows:
 \begin{enumerate}
     \item We identify segments within the technique that are processed repeatedly.
     A parameterization that controls an iteration per frame (e.g., number of samples, number of lights) often indicates such segments.
-    These iterations are unrolled which causes samples to be distributed over consecutive frames (Figure \ref{Limberger-fig:approach}).
+    These iterations are unrolled, which causes samples to be distributed over consecutive frames (Figure \ref{Limberger-fig:approach}).
     
     \item We have to verify that 
-    (a) an increase in number of executions of a segment results in better quality and 
+    (a) an increase in the number of executions of a segment results in better quality and 
     (b) each segment's result can be accumulated throughout multiple consecutive frames.
     
     \item We adapt the original technique such that it supports an appropriate sampling characteristic:
@@ -82,7 +82,7 @@ To transform a given single-frame, sampling-based technique into a multi-frame t
 \end{enumerate}
 
 
-When multi-frame sampling is used with multiple techniques simultaneously, depending on their assembly, there might be combinations that require special attention, for example stochastic per-fragment discarding combined with screen-space ambient occlusion.
+When multi-frame sampling is used with multiple techniques simultaneously, depending on their assembly, there might be combinations that require special attention, for example, stochastic per-fragment discarding combined with screen-space ambient occlusion.
 
 
 The remainder of this chapter describes sampling strategies and frame accumulation.
@@ -94,16 +94,16 @@ All code snippets are based on GLSL and C++ using the OpenGL API.
 \subsection{Sampling Strategies}
 \label{Limberger-sec:sampling-strategies}
 
-For multi-frame sampling we distinguish between techniques processing either one or multiple samples per frame.
+For multi-frame sampling, we distinguish between techniques processing either one or multiple samples per frame.
 A single sample per frame is taken from a kernel, which is precomputed on the CPU and provided as a \emph{uniform} (usually \texttt{float}, \texttt{vec2}, or \texttt{vec3}).
 For every subsequent frame, the \emph{uniform} is updated (per technique). 
-When using multiple samples per frame the kernel is precomputed on the CPU as well, but then uploaded to the GPU encoded as texture or buffer.
+When using multiple samples per frame, the kernel is precomputed on the CPU as well, but then uploaded to the GPU encoded as a texture or buffer.
 Since the rendering can unfold over multiple frames, most rendering techniques can be reduced to their core concept.
-Neither performance related caching nor other optimization strategies are required.
+Neither performance-related caching nor other optimization strategies are required.
 Furthermore, some techniques are virtually for free since they are inherent to multi-frame rendering (e.g., AA, DoF).
 
 
-Nevertheless, the final rendering quality and especially the convergence speed and its ``temporal tranquility'' strongly depend on a well designed set of samples.
+Nevertheless, the final rendering quality and especially the convergence speed and its ``temporal tranquility'' strongly depend on a well-designed set of samples.
 The sampling's characteristics include
 \begin{itemize}
 	\item required number of samples for targeted quality,
@@ -116,19 +116,18 @@ The sampling's characteristics include
 
 Since we do not use GPU-based pseudo-randomness and all samples are precomputed and designed for a specific multi-frame number $n_{\textrm{MF}}$, accumulating additional frames on top of that is futile.
 Especially when passing low multi-frame numbers, this may lead to temporal clustering.
-The presented techniques have been implemented based on the open-source, header-only libraries \emph{glm} \cite{Limberger-glm} and \emph{glkernel} \cite{Limberger-glkernel} used for dynamic computation of kernels of required characteristics at run-time.
+The presented techniques have been implemented using the open-source, header-only libraries \emph{glm} \cite{Limberger-glm} and \emph{glkernel} \cite{Limberger-glkernel} used for dynamic computation of kernels of required characteristics at run-time.
 
 
 \subsection{Frame Accumulation}
 \label{Limberger-sec:frame-accumulation}
 
 The accumulation of consecutive frames can be implemented using hardware-accelerated blending.
-Alternatively, the accumulation can be executed as an additional post-processing pass.
-Either a screen-aligned triangle with a fragment shader or, if available, a compute shader can be used to average all existing frames.
-For this, the accumulation buffer is setup as input texture and color attachment of the target frame buffer object simultaneously.
-The current frame is provided as second input texture.
+Alternatively, the accumulation can be executed as an additional post-processing pass, using either a screen-aligned triangle with a fragment shader or, if available, a compute shader.
+For this, the accumulation buffer is set up as the input texture and color attachment of the target frame buffer object simultaneously.
+The current frame is provided as the second input texture.
 The color $c$ of the $n$th frame is read and added to the previous average $a$: $a = c/n + a(1 - 1/n)$.
-This works with a single accumulation buffer (no ping pong; reduced memory footprint) as long as no adjacent fragments are processed (Listing \ref{Limberger-lst:accumulation-shader}).
+This works with a single accumulation buffer (no ping-pong; reduced memory footprint) as long as no adjacent fragments are processed (Listing \ref{Limberger-lst:accumulation-shader}).
 
 \begin{lstlisting}[language=glsl,float=t!,numbers=left,numberblanklines=false,caption={Accumulation GLSL shader adding the last frame to the overall average. \texttt{frameBuffer} contains the $n$th frame's color, \texttt{accumBuffer} the last average. Texture filtering is set to nearest filtering for both texture objects.},label=Limberger-lst:accumulation-shader]
 // weight = 1.0 / n, with n enumerating the current multi-frame 
@@ -146,16 +145,14 @@ uniform float weight;
 \end{lstlisting}
 
 
-On update requests, multi-frame rendering is setup for a multi-frame number of 1 and 
-accumulation is just blitting this frame;
-accumulation is skipped and the frame is rendered into the accumulation buffer directly.
-The accumulation buffer's texture format should support sufficient floating point accuracy (16I or 32F) since the weight for frame averaging gets subsequently smaller (Figure \ref{Limberger-fig:accumformats}).
+On update requests, multi-frame rendering is set up for a multi-frame number of 1: accumulation is skipped and the frame is rendered into the accumulation buffer directly, overwriting the previous average.
+The accumulation buffer's texture format should support sufficient accuracy (16I or 32F) since the weight for frame averaging gets subsequently smaller (Figure \ref{Limberger-fig:accumformats}).
 
 Since the scene and its underlying data is assumed to be static during accumulation, the time per frame is roughly constant for subsequent frames.
-Thus, individual sampling characteristics can be adapted ad-hoc for the second and all subsequent frames to approach the constrained frame time (e.g., decrease or increase number of samples per frame).
+Thus, individual sampling characteristics can be adapted ad hoc for the second and all subsequent frames to approach the constrained frame time (e.g., decrease or increase the number of samples per frame).
 Alternatively, vertical synchronization can be turned off during accumulation.
-In our tests we experienced no tearing artifacts because the expected, consecutive differences converge to zero.
-Apart from that, extensions for application controlled synchronization could be used to exclude artifacts entirely.
+In our tests, we experienced no tearing artifacts because the expected, consecutive differences converge to zero.
+Apart from that, extensions for application-controlled synchronization could be used to exclude artifacts entirely.
 
 \begin{figure}[bh!]\centering
 	\includegraphics[width=\textwidth]{accumformats}
@@ -168,7 +165,7 @@ Apart from that, extensions for application controlled synchronization could be 
 \label{Limberger-sec:multi-frame-techniques}
 
 One motivation for multi-frame sampling is to have a better control of the adjustment of the rendering quality, while implementing against older, limited APIs and conserving as many GPU resources as possible.
-Even though the techniques discussed in this section are not always reflecting state-of-the-art techniques, they are picked to express the required (re)thinking when creating multi-frame rendering techniques.
+Even though the techniques discussed in this section do not always reflect state-of-the-art techniques, they are picked to express the required (re)thinking when creating multi-frame rendering techniques.
 They are intended as blueprints for the transformation of other sampling-based techniques.
 
 
@@ -179,7 +176,7 @@ Without taking specific countermeasures, image synthesis based on rasterization 
 Anti-aliasing is commonly applied to mitigate these artifacts, e.g., supersampling and multisampling:
 Color or depth buffers are rendered at a higher resolution than the output resolution. 
 While they provide good results for single-frame-constrained applications, they use a lot of processing power and memory.
-Alternatively, several sampling strategies for post-processing have been created, e.g., AMD's MLAA, Nvidia's FXAA, and Intels CMAA.
+Alternatively, several sampling strategies for post-processing have been created, e.g., AMD's MLAA, Nvidia's FXAA, and Intel's CMAA.
 Varying in their performance and quality, they all provide a comparably low memory footprint.
 With temporal anti-aliasing, another type of anti-aliasing was introduced recently:
 Nvidia's TXAA and subsequently MFAA \cite{Limberger-mfaa} claim to result in better quality and increased performance in comparison to MSAA.
@@ -187,7 +184,7 @@ Temporal anti-aliasing already uses varying sampling patterns and information fr
 
 \begin{figure}[t]\centering
 	\includegraphics[width=\textwidth]{antialiasing}
-	\caption{Sponza scene rendered with multi-frame AA (shuffled poisson). The dots depict a 64 sample kernel, encoding its sequence from dark to light gray. } \label{Limberger-fig:antialiasing}
+	\caption{Sponza scene rendered with multi-frame AA (shuffled Poisson). The dots depict a 64-sample kernel, encoding its sequence from dark to light gray. } \label{Limberger-fig:antialiasing}
 \end{figure}
 
 
@@ -216,14 +213,14 @@ uniform vec2 ndcOffset;
 \subsubsection{Sampling Characteristics}
 
 Pseudo-randomly chosen offsets within a square work surprisingly well.
-The convergence can be speed up by using uniform, shuffled samples or common sampling patterns \cite{Limberger-Akenine08}.
-For our implementation we use shuffled poisson-disk sampling to generate a uniform distribution of offsets for a specific number of frames (Listing \ref{Limberger-lst:aa-sampling}).
-This prevents clustering of `pure' random sampling and provides better convergence than regular patterns for a large number of samples (e.g., 8 or more), which are non-trivial to calculate for arbitrary number of samples.
-Due to the random distance between consecutive offsets the image tends to shift noticeably by up to one pixel during the first few frames.
+The convergence can be sped up by using uniform, shuffled samples or common sampling patterns \cite{Limberger-Akenine08}.
+For our implementation, we use shuffled Poisson-disk sampling to generate a uniform distribution of offsets for a specific number of frames (Listing \ref{Limberger-lst:aa-sampling}).
+This prevents clustering of `pure' random sampling and provides better convergence than regular patterns for a large number of samples (e.g., 8 or more), which are non-trivial to calculate for an arbitrary number of samples.
+Due to the random distance between consecutive offsets, the image tends to shift noticeably by up to one pixel during the first few frames.
 This can be almost eliminated by constraining the first sample to the center of the pixel (offset $[0.0,0.0]$).
 Sorting all offsets by their length (i.e., the distance to the pixel center) is not recommended:
 Although it reduces the subtle shifting further, it also results in temporal clustering.
-Finally, to avoid clustering at pixel edges and corners of adjacent pixels, we use a tile-based poisson-disk sampling (Figure \ref{Limberger-fig:antialiasing}).
+Finally, to avoid clustering at pixel edges and corners of adjacent pixels, we use a tile-based Poisson-disk sampling (Figure \ref{Limberger-fig:antialiasing}).
 
 \begin{lstlisting}[language=c++,float=t,numbers=left,numberblanklines=false,caption={C++ example for an AA sample computation using \emph{glkernel}.},label=Limberger-lst:aa-sampling]
 // 3D array of glm::vec2 values with extent: 64x1x1 (glkernel)
@@ -244,7 +241,7 @@ while(rendering)
 \subsubsection{Performance and Remarks}
 
 Accumulation of only a few frames usually results in decent anti-aliasing.
-With poisson-disk sampling, it takes about 16 frames for a result that appears optimal and about 64 frames until subsequent frames yield no measurable improvements anymore.
+With Poisson-disk sampling, it takes about 16 frames for a result that appears optimal and about 64 frames until subsequent frames yield no measurable improvements anymore.
 In comparison, pseudo-random sampling takes about 1.3 times longer to yield comparable quality and, additionally, is less predictable due to clustering.
 As an addition, arbitrary kernels can be used for blurring by increasing the offsets and using an appropriate distribution (box, Gaussian, etc.).
 
@@ -254,9 +251,9 @@ As an addition, arbitrary kernels can be used for blurring by increasing the off
 \subsection{Multi-Frame Depth of Field}
 \label{Limberger-sec:depthoffield}
 
-Depth of field is an effect that can be used to guide a users attention to a certain region within a scene. 
+Depth of field is an effect that can be used to guide a user's attention to a certain region within a scene. 
 The effect blurs objects depending on their distance to a chosen focal plane or point, which usually lies on an object or region of interest. 
-DoF is often implemented as post processing, mixing the sharp focus field with one or two (near and far field) blurry color buffers per fragment, based on the fragment's distance to the focal point or plane \cite{Limberger-Bukowski13}.
+DoF is often implemented as post-processing, mixing the sharp focus field with one or two (near and far field) blurry color buffers per fragment, based on the fragment's distance to the focal point or plane \cite{Limberger-Bukowski13}.
 More advanced techniques are also available, usually reducing boundary discontinuities and intensity leakage artifacts as well as accounting for partial occlusion by using multiple focus layers \cite{Limberger-Schedl13, Limberger-Selgrad15}.
 Even though multi-layer approaches can be adapted to multi-frame rendering, we present a minimal approach favoring rendering speed over convergence time and enabling high-quality DoF.
 
@@ -292,11 +289,11 @@ uniform vec2 cocPoint;
 \subsubsection{Sampling Characteristics}
 
 Similar to multi-frame anti-aliasing, random sampling works but results in comparatively long convergence times.
-Furthermore, fragments of points distant to the focal plane are spread widely on the screen, causing substantially unsteady output in the first few frames.
-To prevent this, poisson-disk samples are sorted by the distance to the center.
+Furthermore, fragments of points distant from the focal plane are spread widely on the screen, causing substantially unsteady output in the first few frames.
+To prevent this, Poisson-disk samples are sorted by the distance to the center.
 The center is used as initial sample again, omitting shifting for consecutive update requests.
 By that, the effect gradually increases until all samples have been processed.
-Arbitrary Bokeh shapes can be easily accounted for by masking the samples with the desired shape:
+Arbitrary bokeh shapes can be easily accounted for by masking the samples with the desired shape:
 \begin{lstlisting}[language=c++,float=h,numbers=left,numberblanklines=false,label=Limberger-lst:dof-sampling]
 auto dofSamples = glkernel::kernel2{ 128 };
 glkernel::sample::poisson_square(dofSamples, -1.f, 1.f);
@@ -309,7 +306,7 @@ glkernel::sort::distance(dofSamples, 0.f, 0.f); // sort by dist to ref
 \subsubsection{Performance and Remarks}
 
 The number of required samples to produce an `artifact-free' image depends on the largest CoC any point in the scene has, which in turn is proportional to the desired effect scale as well as the point's distance to the focal plane.
-Although it may seem counterintuitive, we have currently the impression that the number of required samples scales linearly with the CoC's radius, at least for reasonably large CoCs.
+Although it may seem counterintuitive, we currently have the impression that the number of required samples scales linearly with the CoC's radius, at least for reasonably large CoCs.
 We found a frame count about ten times the radius in pixels to be sufficient.
 While this can mean a few seconds to full convergence in extreme cases, keep in mind that the effect's strength is gradually increasing over time.
 
@@ -331,13 +328,13 @@ In case a strong blurriness for out-of-focus objects in combination with a large
 Shadow mapping is an omnipresent technique in real-time computer graphics.
 The original approach renders distances as seen from a light.
 Advanced variations improve on problems like heavy aliasing and hard edges at the cost of additional texture lookups per fragment, more computations, or additional passes.
-While soft shadows casted by occluders of large distance to the receiver can be handled well, correctly and efficiently modeling shadow casting of area lights is still a problem for single-frame techniques.
+While soft shadows cast by occluders of large distance to the receiver can be handled well, correctly and efficiently modeling shadow casting of area lights is still a problem for single-frame techniques.
 
 
 \subsubsection{Approach}
 
 For our approach, we use the most basic shadow mapping and take only a small number of lights into account per frame.
-For multi-frame shadow mapping the lights' surfaces are randomly sampled: each frame, a random position on each of the selected lights is used for shadow map rendering as well as scene lighting and shading.
+For multi-frame shadow mapping, the lights' surfaces are randomly sampled: each frame, a random position on each of the selected lights is used for shadow map rendering as well as scene lighting and shading.
 Accumulating multiple frames results in realistic and aliasing-free soft shadows with large penumbras.
 
 
@@ -352,11 +349,11 @@ Afterwards, lights of larger surfaces should be sampled preferentially.
 \subsubsection{Performance and Remarks}
 
 The convergence time depends on the maximum penumbra width, which in turn depends on the size of the area lights and their relation to occluding and receiving scene objects.
-Similar to DoF, we experienced that the number of frames required for a completely banding-free result is linear proportional to the largest penumbra width in screen-space by a factor of 4 to 5, assuming that every light is sampled once per frame.
+Similar to DoF, we experienced that the number of frames required for a completely banding-free result is linearly proportional to the largest penumbra width in screen space by a factor of 4 to 5, assuming that every light is sampled once per frame.
 Convergence can be greatly improved, e.g., by applying variance shadow mapping \cite{Limberger-Donnelly06} combined with perspective shadow maps \cite{Limberger-Stamminger02}.
-We also found that surprisingly low shadow map resolutions can provide visually pleasing shadows: a resolution of 128x128 pixels, for example, does not result in any distracting artifacts, although smaller objects and scene details were not captured and contact shadows were inadequate (Figure \ref{Limberger-fig:shadowmapping}).
+We also found that surprisingly low shadow map resolutions can provide visually pleasing shadows: a resolution of $128 \times 128$ pixels, for example, does not result in any distracting artifacts, although smaller objects and scene details were not captured and contact shadows were inadequate (Figure \ref{Limberger-fig:shadowmapping}).
 
-Since our approach relies on sampling light surfaces, all lights should show at least a certain surface (larger for lower shadow map resolutions).
+Since our approach relies on sampling light surfaces, all lights should have at least a certain surface (larger for lower shadow map resolutions).
 Even for hard cases (imagine a large TV illuminating a room with nearby occluders) the presented approach is able to provide correct shadows of high quality, albeit with increased convergence times.
 Yet, for a correct illumination induced by large numbers of local lights, our basic frame accumulation of non-HDR lights currently conflicts with partial light sampling.
 
@@ -365,11 +362,11 @@ Yet, for a correct illumination induced by large numbers of local lights, our ba
 \subsection{Multi-Frame Screen-Space Ambient Occlusion}
 \label{Limberger-fig:ssao}
 
-The complex interactions of real-world objects and lights poses a significant challenge even for today's most sophisticated real-time rendering engines. 
+The complex interactions of real-world objects and lights pose a significant challenge even for today's most sophisticated real-time rendering engines. 
 SSAO is typically used to capture local effects of real-world lighting.
 Since Crytek's initial concept, numerous variants and enhancements have been proposed (e.g., HBAO+, SSDO). 
 Due to the performance-intensive nature of these effects, they use different optimizations at the cost of quality: 
-e.g., blurring the occlusion map to mask the noise (and its resulting shower door artifacts) is usually suggested.
+e.g., blurring the occlusion map to mask the noise (and its resulting shower-door artifacts) is usually suggested.
 Multi-frame approaches can also be found: For example, using reverse reprojection provides higher temporal coherence but introduces additional complexity and resource requirements (i.e., history buffers) and utilizes only the previous frame.
 
 
@@ -378,24 +375,24 @@ Multi-frame approaches can also be found: For example, using reverse reprojectio
 We use the original SSAO as basis for our multi-frame approach.
 In order to mitigate banding artifacts produced by using the same sampling kernel for all pixels, the original implementation randomly rotates the kernel per pixel.
 This in turn introduces noise to the image, which is masked by blurring.
-When using multi-frame sampling, the noise is mitigated within a few frames even without blurring. In fact, removing the blur pass results in a better, final image quality.
+When using multi-frame sampling, the noise is mitigated within a few frames even without blurring. In fact, removing the blur pass results in a better final image quality.
 The random rotation can also be removed, although the banding artifacts are more noticeable and result in a more unsteady image during the first few frames.
 
 
 \subsubsection{Sampling Characteristics}
 
-We use poisson-disk sampling with best-candidate optimization to uniformly distribute points in a unit sphere that are used as sampling offsets.
-Compared to a single-frame approach, a lower sample count per frame can be used to accommodate for low-end devices.
+We use Poisson-disk sampling with best-candidate optimization to uniformly distribute points in a unit sphere that are used as sampling offsets.
+Compared to a single-frame approach, a lower sample count per frame can be used to accommodate low-end devices.
 If desired, all samples can be assigned a random length within the unit sphere, and sorted by this, to account for local ambient occlusion effects for early frames.
 As for DoF, this reduces noise and banding artifacts resulting in a less disruptive effect.
 
 
 \subsubsection{Performance and Remarks}
 
-For this effect the number of frames required for a converging image is again dependent on its desired parameters, more specifically its radius.
+For this effect, the number of frames required for a converging image is again dependent on its desired parameters, more specifically its radius.
 For moderate settings we found about 480 samples to provide a nearly artifact-free result, i.e., 60 frames when using 8 samples per frame.
 For small radii, removing the random rotation actually improves convergence times, reducing the adequate number of samples by two thirds.
-Since the more recent screen-space ambient occlusion and obscurance approaches rely on sampling the depth buffer multiple times per frame as well, they should be similarly easy adaptable to multi-frame sampling.
+Since the more recent screen-space ambient occlusion and obscurance approaches rely on sampling the depth buffer multiple times per frame as well, they should be similarly easy to adapt to multi-frame sampling.
 
 
 
@@ -409,27 +406,27 @@ Additionally, they are hard to integrate into deferred rendering systems (as lon
 
 Screen-door transparency \cite{Limberger-Mulder98} applies a threshold pattern to small groups of fragments; within each group, fragments with an opacity value lower than their threshold are discarded.
 Drawbacks comprise highly visible patterns and insufficient accuracy.
-Stochastic transparency \cite{Limberger-Enderton10} improves on that by applying random patterns per pixel using multi-sampling, but still produces slightly noisy output for a single frame.
-The suggested multiple passes per frame can be transformed to a 1:1 frame mapping for multi-frame rendering of fast converging transparency.
+Stochastic transparency \cite{Limberger-Enderton10} improves on that by applying random patterns per pixel using multisampling, but still produces slightly noisy output for a single frame.
+The suggested multiple passes per frame can be transformed to a 1:1 frame mapping for multi-frame rendering of fast-converging transparency.
 
 \begin{figure}[t]\centering
 	\includegraphics[width=\textwidth]{transparency}
-	\caption{Convergence for per-fragment (top row) and per-object (bottom row) transparency thresholding. For per-fragment thresholding, back-face culling is on. Note the two distinct shadows resulting from the inner and out sphere.} \label{Limberger-fig:transparency}
+	\caption{Convergence for per-fragment (top row) and per-object (bottom row) transparency thresholding. For per-fragment thresholding, back-face culling is on. Note the two distinct shadows resulting from the inner and outer sphere.} \label{Limberger-fig:transparency}
 \end{figure}
 
 
 \subsubsection{Approach}
 
-We discard super-sampling (color and coverage sampling) due to the heavy resource implications.
-Instead transparent fragments are discarded based on a single random opacity threshold per fragment or object at a time.
-Thus, using per-fragment thresholding with back-face culling disabled, we achieve correct order independent transparency.
+We discard supersampling (color and coverage sampling) due to the heavy resource implications.
+Instead, transparent fragments are discarded based on a single random opacity threshold per fragment or object at a time.
+Thus, using per-fragment thresholding with back-face culling disabled, we achieve correct order-independent transparency.
 
 
 \subsubsection{Sampling Characteristics}
 
 The technique's implementation is straightforward, but special care must be taken to generate `good' per-fragment randomness.
 Based on stochastic transparency, a mapping of $n$ distinct opacity values in the range $[0,1]$ to associated bitmasks is precomputed on the CPU and provided to the GPU (Figure \ref{Limberger-fig:transparency-2}).
-For example, for an opacity of $0.8$ and bitmask size of $1024$ a bitmask of about $0.8 \cdot 1024$ = 819 uniformly distributed (avoiding clusters) bits is computed.
+For example, for an opacity of $0.8$ and bitmask size of $1024$ a bitmask of about $0.8 \cdot 1024 \approx 819$ uniformly distributed (avoiding clusters) bits is computed.
 Additionally, random, fragment-specific offsets can be used to shuffle the threshold access between adjacent fragments over time.
 For object-based transparency, no objects should be discarded within the first frame.
 Thus, all objects are initially opaque and gradually converge towards their individual opacity (limiting minimal opacity to $1/n$ for $n$ frames).
@@ -445,12 +442,12 @@ For all consecutive frames, the object-based bit masking is skipping the draw ca
 
 \subsubsection{Performance and Remarks}
 
-Stochastic transparency usually requires full multi-sampling within a single pass with up to 16 coverage samples per fragment, requiring extreme amounts of memory.
+Stochastic transparency usually requires full multisampling within a single pass with up to 16 coverage samples per fragment, requiring extreme amounts of memory.
 In contrast, multi-frame transparency requires no additional memory at all.
-The amount of frames required for a low-noise transparency is dependent on the depth complexity of the current scene and camera angle. 
-While direct use of more advanced techniques like stochastic transparency might lead to shorter convergence times, we prefer the more basic approach for its low memory footprint, minimal performance overhead per frame and implementation simplicity.
+The number of frames required for low-noise transparency depends on the depth complexity of the current scene and camera angle. 
+While direct use of more advanced techniques like stochastic transparency might lead to shorter convergence times, we prefer the more basic approach for its low memory footprint, minimal performance overhead per frame, and implementation simplicity.
 
-A major drawback for pixel-based transparency is that it can hardly be combined with some post-processing techniques, e.g., SSAO, as the g-buffers of individual frames are highly noisy and do not show coherent surfaces. 
+A major drawback for pixel-based transparency is that it can hardly be combined with some post-processing techniques, e.g., SSAO, as the G-buffers of individual frames are highly noisy and do not show coherent surfaces. 
 In contrast, though still not completely accurate, object-based transparency shows SSAO results on transparent objects and even on objects overlaid by them; 
 this is usually difficult to achieve in conventional real-time rendering.
 Using object-based transparency, however, (1) opacity cannot be determined via texturing anymore and (2) back-faces as well as concave objects cannot be rendered adequately (at least not without additional draw calls) and might result in inaccuracies.
@@ -467,7 +464,7 @@ We have presented an approach to transform and integrate sampling-based renderin
 It allows us to focus on sampling and its characteristics instead of optimizations necessary for satisfying single-frame limitations.
 It favors low response times and low-level APIs over per-frame quality.
 Furthermore, at least for the discussed techniques, a better maintainability and simpler, easy-to-understand parameterization in terms of target quality and effect characteristics is derived.
-From a software engineerings perspective our approach reduces the implementation complexity of 3D systems and applications that need to combine independent, real-time rendering techniques.
+From a software engineering perspective, our approach reduces the implementation complexity of 3D systems and applications that need to combine independent, real-time rendering techniques.
 
 The current limitations and future challenges include the following topics:
 When using multiple multi-frame techniques simultaneously, sampling parameterization of all effects is to be coordinated for the targeted number of frames.

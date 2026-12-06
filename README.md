@@ -31,10 +31,23 @@ The chapter was reprinted in *GPU Pro 360 Guide to Rendering* (2018, [10.1201/97
 The chapter was compiled with MiKTeX 2.9 (pdfTeX 1.40.14); the TeX Live 2015 build is pixel-identical to `limberger2016-multi-frame-as-submitted.pdf` (all 16 pages).
 `Limberger.tex` reads `\bibliography{limberger}` (case-insensitive on Windows), so `build.sh` builds a copy of `src/` with a lowercase alias `limberger.bib`.
 The published chapter was copy-edited and typeset by the publisher (layout, wording, figure placement).
+On `main`, the build produces the revised version (`v1.1-revised`); check out `v1.0-camera-ready` for the chapter as submitted.
 
 ## Versions
 
 - [`v1.0-camera-ready`](https://github.com/dl-archive/chapter.2016-gpupro-multi-frame-sampling/tree/v1.0-camera-ready) – sources as submitted to the editor (2015-09-01)
+- [`v1.1-revised`](https://github.com/dl-archive/chapter.2016-gpupro-multi-frame-sampling/tree/v1.1-revised) – author's revised version (2026-12-06): grammar, spelling and typography fixes, see [Revisions](#revisions)
+
+## Revisions
+
+`v1.1-revised` (2026-12-06) corrects errors in the chapter as submitted without changing its content or layout (same page breaks, line counts and figure placement).
+Every page carries the note "Author's revised version (2026-12-06). Version of record: https://doi.org/10.1201/b21261-15".
+
+- Fixes by co-author Johannes Linke from 2015-09-01 that did not make it into the submission: "high-quality" (was "hight-quality"), "3D systems and application development", "is based on the following idea", "sped up", "we currently have", "should have at least a certain surface", "multisampling", "inner and outer sphere", "for low-noise transparency", "software engineering perspective", "implemented using", "sufficient accuracy", the accumulation pass sentence merged, and missing commas.
+- Spelling: "being" (was "beeing"), "Intel's", "a user's attention", "cast" (was "casted").
+- Grammar and word choice: "recent graphics hardware", "a core part", "can sometimes be lessened", "the number of executions", "set up" (verb), "as a texture", "as the second input texture", "do not always reflect", "an arbitrary number", "distant from", "linearly proportional", "interactions … pose", "accommodate low-end devices", "similarly easy to adapt to", "the number of frames … depends on", and missing commas after introductory phrases.
+- A leftover fragment ("and accumulation is just blitting this frame;") is replaced by "overwriting the previous average".
+- Hyphenation and typography: order-independent, performance-related, well-designed, ping-pong, application-controlled, 64-sample, post-processing, shower-door, fast-converging, supersampling, "ad hoc", "screen space" (noun), "Poisson", "bokeh", "G-buffers", "128 × 128", "0.8 · 1024 ≈ 819".
 
 ## Citation
 
