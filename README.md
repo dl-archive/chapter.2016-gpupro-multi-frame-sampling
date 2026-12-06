@@ -4,7 +4,7 @@
 
 *GPU Pro 7: Advanced Rendering Techniques*. CRC Press, 2016, pp. 169–186.
 
-[![Version of record: 10.1201/b21261-15](https://img.shields.io/badge/Version_of_record-10.1201%2Fb21261--15-007ec6)](https://doi.org/10.1201/b21261-15)
+[![Version of record: 10.1201/b21261-15](https://img.shields.io/badge/Version_of_record-10.1201%2Fb21261--15-007ec6)](https://doi.org/10.1201/b21261-15) [![Author's version: 10.5281/zenodo.24905299](https://img.shields.io/badge/Author%27s_version-10.5281%2Fzenodo.24905299-007ec6)](https://doi.org/10.5281/zenodo.24905299)
 
 > This chapter presents an approach that distributes sampling over multiple, consecutive frames, and, thereby, enables sampling-based, real-time rendering techniques to be implemented for most graphics hardware and systems in a less complex, straightforward way.
 > This systematic, extensible schema allows developers to effectively handle the increasing implementation complexity of advanced, sophisticated, real-time rendering techniques, while improving responsiveness and reducing required hardware resources.
